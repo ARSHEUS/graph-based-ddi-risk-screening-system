@@ -1,0 +1,187 @@
+<!-- FILE: GBDIRSS browser interface shell. WHY: Provide accessible structure for the local research tool. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174d40">
+  <title>GBDIRSS | Evidence review</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/vendor/cytoscape.min.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <!-- SECTION: Brand and the purpose of the evidence review interface. -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="GBDIRSS evidence review home">
+        <img class="brand-logo" src="/assets/gbdirss-logo.png" alt="">
+        <span><strong>GBDIRSS</strong><small>Graph-Based Drug Interaction Risk Screening System</small></span>
+      </a>
+      <span class="header-tag">Research interface · v2</span>
+    </div>
+  </header>
+
+  <!-- SECTION: Input, browser history, results, and interpretation notes. -->
+  <main class="page-shell">
+    <div id="landing-view">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Evidence-grounded regimen review · 2–5 medicines</p>
+      <h1 id="page-title">Review a medicine regimen</h1>
+      <p class="intro-copy">This research prototype summarizes recorded drug-interaction evidence and selected biological context from its available sources. It does not predict an individual's personal risk or replace medical advice.</p>
+    </section>
+
+    <!-- SECTION: Collect and validate the 2–5 medicine regimen. -->
+    <section class="panel input-panel" aria-labelledby="input-heading">
+      <div class="section-heading">
+        <div><p class="eyebrow">01 · Regimen input</p><h2 id="input-heading">Add medicines</h2></div>
+        <span id="count-label" class="count-label">0 / 5 added</span>
+      </div>
+      <form id="medicine-form" novalidate>
+        <label for="medicine-input">Medicine name</label>
+        <div class="input-row">
+          <div class="autocomplete-wrap">
+            <input id="medicine-input" name="medicine" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-describedby="input-help input-error" aria-controls="suggestions" aria-autocomplete="list" placeholder="Type a generic or brand name">
+            <div id="suggestions" class="suggestions" role="listbox" aria-label="Exact medicine name suggestions" hidden></div>
+          </div>
+          <button id="add-button" class="button button-secondary" type="submit">Add medicine</button>
+        </div>
+        <p id="input-help" class="field-help">Suggestions use exact RxNorm name matches. Unlisted names are not automatically corrected.</p>
+        <p id="input-error" class="field-error" role="alert" hidden></p>
+        <ul id="medicine-chips" class="medicine-chips" aria-label="Added medicines"></ul>
+        <div class="form-actions">
+          <button id="analyze-button" class="button button-primary" type="button" disabled>Analyze regimen</button>
+          <button id="clear-button" class="button button-quiet" type="button">Clear</button>
+        </div>
+      </form>
+      <div id="request-status" class="request-status" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- SECTION: Keep the ten newest analyses in this browser only. -->
+    <section class="panel history-panel" aria-labelledby="history-heading">
+      <div class="section-heading compact">
+        <div><p class="eyebrow">Recent checks</p><h2 id="history-heading">Analysis history</h2></div>
+        <span id="history-count" class="count-label">0 / 10 saved</span>
+      </div>
+      <p class="field-help history-privacy">The ten most recent checks are saved only in this browser. Older entries are removed automatically; remove entries individually whenever needed. Avoid using shared browsers for sensitive medicine lists.</p>
+      <ol id="history-list" class="history-list" aria-label="Recent regimen analyses"></ol>
+      <p id="history-empty" class="history-empty">Completed checks will appear here.</p>
+    </section>
+    </div>
+
+    <!-- SECTION: Show a separate, navigable regimen result screen. -->
+    <section id="results" class="results" aria-labelledby="results-heading" hidden>
+      <div class="results-title-row">
+        <div><p class="eyebrow">02 · Evidence profile</p><h2 id="results-heading">Regimen results</h2></div>
+        <div class="result-actions">
+          <span id="result-count" class="result-count"></span>
+          <button id="download-report" class="button button-secondary" type="button">Download PDF report</button>
+        </div>
+      </div>
+      <button id="back-to-input" class="button button-quiet back-to-input" type="button">← Back to regimen input</button>
+      <p id="report-status" class="report-status" role="status" aria-live="polite"></p>
+      <div id="summary-strip" class="summary-strip" aria-label="Evidence verdict counts"></div>
+
+      <div class="results-grid">
+        <section class="panel severity-panel" aria-labelledby="severity-heading">
+          <div class="section-heading compact"><div><p class="eyebrow">Recorded severity</p><h3 id="severity-heading">Highest DDInter severity</h3></div></div>
+          <div id="gauge-label-row" class="gauge-label-row" aria-hidden="true">
+            <span class="minor-label">Minor</span>
+            <span class="moderate-label">Moderate</span>
+            <span class="major-label">Major</span>
+          </div>
+          <svg id="severity-gauge" class="severity-gauge" viewBox="0 0 300 180" role="img" aria-labelledby="gauge-title gauge-desc">
+            <title id="gauge-title">Highest observed DDInter severity</title>
+            <desc id="gauge-desc">Severity as recorded by DDInter, not a patient risk score.</desc>
+            <path class="gauge-zone minor" d="M32 150 A118 118 0 0 1 84 48"></path>
+            <path class="gauge-zone moderate" d="M84 48 A118 118 0 0 1 216 48"></path>
+            <path class="gauge-zone major" d="M216 48 A118 118 0 0 1 268 150"></path>
+            <g id="gauge-needle" class="gauge-needle" transform="rotate(0 150 150)" aria-hidden="true">
+              <line x1="150" y1="150" x2="150" y2="62"></line>
+              <path class="gauge-needle-tip" d="M150 43 L143 64 L157 64 Z"></path>
+            </g>
+            <circle cx="150" cy="150" r="8" class="gauge-hub"></circle>
+          </svg>
+          <p id="gauge-state" class="gauge-state">No analysis yet</p>
+          <p class="caption">Severity as recorded by DDInter. Not a patient risk score.</p>
+        </section>
+        <section class="panel sources-panel" aria-labelledby="sources-heading">
+          <div class="section-heading compact"><div><p class="eyebrow">Evidence provenance</p><h3 id="sources-heading">Evidence sources in this build</h3><p class="sources-intro">These sources support identity, pair evidence, or selected mechanism context; available coverage varies by medicine pair.</p></div></div>
+          <div class="source-card-grid">
+            <article class="source-card">
+              <span class="source-logo nlm-logo"><img src="/assets/sources/nlm-logo.jpg" alt="National Library of Medicine logo"></span>
+              <span class="source-copy"><strong>RxNorm · NLM</strong><span>Standardizes medicine names and identity links.</span></span>
+            </article>
+            <article class="source-card">
+              <span class="source-logo ddinter-logo"><img src="/assets/sources/ddinter-medicine-icon.jpg" alt=""></span>
+              <span class="source-copy"><strong>DDInter 2.0</strong><span>Provides recorded medicine-pair evidence and severity.</span></span>
+            </article>
+            <article class="source-card">
+              <span class="source-logo drugbank-logo"><img src="/assets/sources/drugbank-logo.jpg" alt="DrugBank logo"></span>
+              <span class="source-copy"><strong>DrugBank</strong><span>Adds source-reported interaction evidence.</span></span>
+            </article>
+            <article class="source-card">
+              <span class="source-logo fda-logo" aria-hidden="true">FDA</span>
+              <span class="source-copy"><strong>FDA CYP examples</strong><span>Supports selected enzyme mechanism context.</span></span>
+            </article>
+          </div>
+          <p class="source-note">Source records are incomplete and are not a clinical endorsement. See pair details and limitations below.</p>
+        </section>
+      </div>
+
+      <section class="panel network-panel" aria-labelledby="network-heading">
+        <div class="section-heading compact"><div><p class="eyebrow">Regimen structure</p><h3 id="network-heading">Evidence network</h3></div></div>
+        <p id="network-summary" class="network-summary"></p>
+        <div id="network" class="network" aria-hidden="true"></div>
+        <p id="network-alt" class="field-help">Nodes are medicines; lines are recorded pair evidence. This regimen view is separate from the historical Phase 6 predictive graph. Pair details below include every reviewed pair, including pairs without a recorded link.</p>
+        <div class="network-legend" aria-label="Evidence link legend">
+          <span><i class="legend-line major-line"></i>Major</span>
+          <span><i class="legend-line moderate-line"></i>Moderate</span>
+          <span><i class="legend-line minor-line"></i>Minor</span>
+          <span><i class="legend-line unknown-line"></i>Severity unknown</span>
+          <span><i class="legend-line source-line"></i>Source only</span>
+          <span><i class="legend-line flagged-line"></i>Mechanism flagged</span>
+          <span><i class="legend-dot"></i>Resolved medicine</span>
+          <span><i class="legend-dot unresolved-dot"></i>Unresolved input</span>
+        </div>
+      </section>
+
+      <section class="panel pair-panel" aria-labelledby="pair-heading">
+        <div class="section-heading"><div><p class="eyebrow">Pair evidence</p><h3 id="pair-heading">Review each pair</h3></div><span id="pair-count" class="count-label"></span></div>
+        <div id="pair-list" class="pair-list"></div>
+      </section>
+
+      <section id="source-evidence-panel" class="panel source-evidence-panel" aria-labelledby="source-evidence-heading" hidden>
+        <div class="section-heading"><div><p class="eyebrow">Available biological context</p><h3 id="source-evidence-heading">Source Evidence and Mechanism Context</h3></div><span id="source-evidence-count" class="count-label"></span></div>
+        <p class="source-evidence-intro">The items below are source-linked mechanism rules available for these pairs. They provide biological context and do not establish clinical causality or patient risk.</p>
+        <div id="source-evidence-list" class="source-evidence-list" aria-live="polite"></div>
+      </section>
+
+      <details class="panel limitations-panel">
+        <summary>Interpretation and limitations</summary>
+        <ul id="limitations-list"></ul>
+      </details>
+    </section>
+
+    <!-- SECTION: Research-use and clinical interpretation limits. -->
+    <footer class="site-footer">
+      <p><strong>Research prototype only.</strong> This interface does not provide medical advice, establish clinical causality, or determine whether a regimen is appropriate. Review evidence with a qualified health professional.</p>
+      <details class="project-guide" id="project-guide">
+        <summary>About this project, its evidence, and how to interpret results</summary>
+        <div class="project-guide-grid">
+          <section id="guide-about" tabindex="-1"><h2>About GBDIRSS</h2><p>GBDIRSS is a research prototype that reviews recorded drug-interaction evidence for a regimen of two to five medicines. It brings medicine identity, pair-level evidence, and selected biological context into one view.</p></section>
+          <section id="guide-workflow" tabindex="-1"><h2>How the analysis works</h2><p>Medicine names are matched against the project's exact identity data. The system checks each unique medicine pair against its available evidence and displays the results together. Unresolved names are not guessed; a missing record is not treated as proof of safety.</p></section>
+          <section id="guide-evidence" tabindex="-1"><h2>Evidence sources</h2><p>RxNorm from the U.S. National Library of Medicine supports medicine identity. DDInter 2.0 and DrugBank contribute recorded pair evidence where available. FDA CYP examples provide selected enzyme context. Coverage varies by medicine pair.</p></section>
+          <section id="guide-limits" tabindex="-1"><h2>How to read results and limitations</h2><p>Severity labels describe source-recorded categories, not a person's risk. Mechanism notes show source-linked biological context; they do not establish clinical causality or predict an individual's outcome. This prototype has incomplete source coverage and has not been clinically validated. It does not replace advice from a qualified health professional.</p></section>
+        </div>
+      </details>
+      <section class="literature-download" aria-labelledby="literature-heading">
+        <div><p class="eyebrow">Background literature</p><h2 id="literature-heading">DDI research review</h2>
+          <p>A comprehensive review of deep learning-based approaches for drug–drug interaction prediction. <span>Briefings in Functional Genomics · DOI: 10.1093/bfgp/elae052</span><br>Literature context only; not a performance comparison with GBDIRSS.</p></div>
+        <a class="button button-secondary paper-download" href="/downloads/A_comprehensive_review_of_deep_learning-based_approaches_for_drug-drug_interaction_prediction.pdf" download="A comprehensive review of deep learning-based approaches for drug-drug interaction prediction.pdf">Download review paper (PDF)</a>
+      </section>
+      <p class="footer-meta">GBDIRSS · Reproducible evidence integration research</p>
+    </footer>
+  </main>
+</body>
+</html>

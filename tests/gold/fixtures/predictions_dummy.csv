@@ -1,0 +1,3 @@
+pair_id,predicted_verdict,predicted_mechanism_enzyme
+FIXTURE-001,DOCUMENTED,CYP2C9
+FIXTURE-002,CANNOT_ASSESS,

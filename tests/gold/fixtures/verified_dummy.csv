@@ -1,0 +1,3 @@
+pair_id,drug_a,drug_b,expected_verdict,expected_severity,expected_mechanism_enzyme,reference_citation,verified_by,split,notes,status
+FIXTURE-001,Fixture Drug A,Fixture Drug B,DOCUMENTED,Major,CYP2C9,FIXTURE_ONLY_NOT_CLINICAL,FIXTURE,dev,synthetic evaluator fixture; not a medicine fact,verified
+FIXTURE-002,Fixture Drug C,Fixture Drug D,CANNOT_ASSESS,,,,FIXTURE_ONLY_NOT_CLINICAL,FIXTURE,test,synthetic evaluator fixture; not a medicine fact,verified

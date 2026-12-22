@@ -4,7 +4,7 @@
 
 The website is an evidence-review interface. Its output reflects records found in the prepared datasets and does not make clinical decisions. No match in the included data should be read as proof that a pair has no interaction. Mechanism context describes source-linked biological records; it is not a patient-specific outcome. Historical graph-model experiments are separate from the current website and are not used to produce website results.
 
-This source release contains application code and documentation. Prepared research datasets are not bundled or redistributed here. A permitted local data bundle must be placed in the expected `datasets/` paths before the application can return analyses; the source-only repository is not a stand-alone clinical or data service.
+This source release contains the current application code and documentation. It does not add or update dataset payloads. The repository inherits starter source files under `backend/data/` from its original history; those are not the prepared tables expected by the current web application. To return analyses, provision the required prepared files under `datasets/` under their applicable access terms. Without them, the service may report unavailable data.
 
 ## Project scope
 
@@ -88,6 +88,7 @@ Pair results and regimen summary
 | `pipeline/regimen/` | Pair generation and regimen evidence aggregation. |
 | `pipeline/mechanism/` | Source-linked mechanism rules. |
 | `frontend/` | Browser interface and network visualization assets. |
+| `backend/data/` | Starter source files inherited from the initial repository; not read by the current web service. |
 | `datasets/identity/` | Expected location for the prepared identity lookup and identity summaries; provision separately. |
 | `datasets/integrated/`, `datasets/ddinter2.0/`, `datasets/drugbank/`, `datasets/mechanism/` | Expected locations for prepared source evidence and derived tables; provision separately. |
 | `datasets/graph/`, `datasets/modeling/` | Locations for separate research graph and model-evaluation artifacts; not loaded by the current website. |
@@ -120,7 +121,7 @@ Performance measurements depend on the runtime and host. Do not describe in-proc
 
 ## Data, licensing, and reproducibility
 
-This source release excludes raw and prepared dataset payloads. Availability of a source or derived file in a local working copy does not establish permission to redistribute it. Check the applicable source terms before copying or publishing data. Record the source release, retrieval date, file hashes, transformations, and access conditions for any reproducibility release. Do not add restricted source files, credentials, or personal information to Git.
+This branch does not add or update raw or prepared dataset payloads. The inherited starter files under `backend/data/` may have terms that differ from the prepared files expected under `datasets/`. Availability in a repository does not establish permission to redistribute. Check applicable source terms before copying or publishing data. Record the source release, retrieval date, file hashes, transformations, and access conditions for any reproducibility release. Do not add restricted source files, credentials, or personal information to Git.
 
 For repeatable experiments, preserve the exact code revision, Python and dependency versions, split definitions, random seeds, input hashes, and output hashes. Dataset changes should be reviewed separately from application code because they can alter evidence coverage and model results.
 
